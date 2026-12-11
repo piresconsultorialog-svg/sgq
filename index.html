@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LPQ Intelligence — Gestão da Qualidade</title>
+<style>
+:root{
+  --primary:#116DAE;--primary-dark:#0d5486;--primary-soft:#e8f2fa;
+  --bg:#f5f7fa;--card:#ffffff;--line:#e3e8ef;--text:#1a2533;--muted:#64748b;
+  --ok:#15803d;--ok-soft:#e8f5ec;--warn:#b45309;--warn-soft:#fdf3e3;
+  --danger:#b91c1c;--danger-soft:#fdeaea;--info:#0369a1;--info-soft:#e6f3fb;
+  --radius:10px;--shadow:0 1px 2px rgba(16,32,50,.06), 0 4px 14px rgba(16,32,50,.05);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
+a{color:var(--primary);text-decoration:none}
+.hidden{display:none !important}
+.muted{color:var(--muted)}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;
+  background:linear-gradient(160deg,#eef4fa 0%,#f7f5fb 60%,#eef4fa 100%)}
+.login-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.brand-mark{width:44px;height:44px;border-radius:12px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:.5px;flex:0 0 auto}
+.brand h1{font-size:19px}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.brand.small .brand-mark{width:36px;height:36px;border-radius:10px;font-size:12px}
+.brand.small strong{font-size:14px;display:block}
+.brand.small span{font-size:11.5px;color:var(--muted)}
+label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);font-weight:550}
+input,select,textarea{font:inherit;color:var(--text);background:#fff;border:1px solid var(--line);
+  border-radius:8px;padding:9px 11px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+textarea{resize:vertical;min-height:84px}
+.err{color:var(--danger);font-size:12.5px;margin:0;min-height:16px}
+.hint{color:var(--muted);font-size:11.5px;margin:0}
+.msg{font-size:12.5px;margin:4px 0 0;min-height:16px}
+.msg.ok{color:var(--ok)}
+.msg.err{color:var(--danger)}
+.login-links{text-align:center;margin:2px 0 0;font-size:12.5px}
+.login-config summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+.login-config{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.sidebar{background:#0f2233;color:#cbd8e5;display:flex;flex-direction:column;padding:18px 14px;gap:18px;
+  position:sticky;top:0;height:100vh}
+.sidebar .brand.small strong{color:#fff}
+.sidebar .brand.small span{color:#8ea6bd}
+.sidebar nav{display:flex;flex-direction:column;gap:2px}
+.sidebar nav a{color:#c3d3e2;padding:9px 10px;border-radius:8px;display:flex;align-items:center;gap:9px;
+  font-size:13.5px;font-weight:500}
+.sidebar nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.sidebar nav a.active{background:var(--primary);color:#fff}
+.ico{width:18px;text-align:center;font-size:13px}
+.sidebar-foot{margin-top:auto;display:flex;flex-direction:column;gap:14px}
+.org-pick label{color:#8ea6bd}
+.org-pick select{background:#17324a;border-color:#24445f;color:#fff;font-size:12.5px;padding:7px 9px}
+.user-box{border-top:1px solid #23405a;padding-top:12px;font-size:12.5px}
+.user-name{color:#fff;font-weight:600}
+.user-role{color:#8ea6bd;margin-bottom:8px}
+.badge-count{background:var(--danger);color:#fff;border-radius:10px;padding:0 6px;font-size:10.5px;
+  font-style:normal;margin-left:auto;font-weight:700}
+.main{padding:26px 30px 60px;max-width:1280px;width:100%}
+.page-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.page-head h2{font-size:21px}
+.page-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.page-head .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:8px 14px;border:1px solid var(--line);
+  background:#fff;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{background:#f7f9fc}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-dark)}
+.btn.danger{background:#fff;border-color:#f3c9c9;color:var(--danger)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{background:rgba(255,255,255,.08);color:#fff}
+.btn.small{padding:5px 10px;font-size:12px}
+.btn.tiny{padding:3px 8px;font-size:11.5px}
+.btn.block{width:100%;justify-content:center}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.stat .v{font-size:25px;font-weight:700;margin-top:4px}
+.stat.danger .v{color:var(--danger)}
+.stat.warn .v{color:var(--warn)}
+.stat.ok .v{color:var(--ok)}
+.stat.info .v{color:var(--info)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+.panel-head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.panel-head h3{font-size:14px}
+.panel-head .actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.panel-body{padding:16px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);
+  font-weight:650;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfcfe;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #f1f4f8;vertical-align:middle}
+tbody tr:hover{background:#fafcff;cursor:pointer}
+tbody tr:last-child td{border-bottom:none}
+td.nowrap{white-space:nowrap}
+.t-strong{font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;
+  font-weight:600;white-space:nowrap;border:1px solid transparent}
+.chip.gray{background:#f1f4f8;color:#475569;border-color:#e5eaf1}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:#c6e6d1}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:#f5ddb5}
+.chip.danger{background:var(--danger-soft);color:var(--danger);border-color:#f3c9c9}
+.chip.info{background:var(--info-soft);color:var(--info);border-color:#c3e2f4}
+.chip.purple{background:#f2eefb;color:#6d4ba8;border-color:#e0d6f4}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#fbfcfe}
+.filters input[type=search],.filters select{max-width:210px;padding:7px 10px;font-size:12.5px}
+.filters .spacer{margin-left:auto}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px}
+.field{display:flex;flex-direction:column;gap:2px}
+.field .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:650}
+.field .val{font-size:13.5px}
+.prose{white-space:pre-wrap;font-size:13.5px;line-height:1.65}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{position:relative;padding:0 0 16px 20px;border-left:2px solid var(--line);margin-left:6px}
+.timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+.timeline li:before{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;
+  background:#fff;border:2px solid var(--primary)}
+.timeline .when{font-size:11.5px;color:var(--muted)}
+.timeline .what{font-size:13px;font-weight:600}
+.timeline .who{font-size:12px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.form-grid .full{grid-column:1/-1}
+.form-section{margin:20px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--muted);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:6px}
+#modal-root{position:fixed;inset:0;z-index:60;pointer-events:none}
+#modal-root:empty{display:none}
+#modal-root .overlay{pointer-events:auto}
+.overlay{position:absolute;inset:0;background:rgba(15,34,51,.45);display:flex;align-items:flex-start;
+  justify-content:center;padding:40px 16px;overflow:auto}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:780px;box-shadow:0 20px 50px rgba(9,24,38,.25);
+  display:flex;flex-direction:column;margin-bottom:40px}
+.modal.wide{max-width:940px}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.modal-head h3{font-size:16px}
+.modal-head .close{margin-left:auto;background:none;border:none;font-size:20px;color:var(--muted);cursor:pointer;line-height:1}
+.modal-body{padding:20px;overflow:auto;max-height:calc(100vh - 220px)}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:#fbfcfe;border-radius:0 0 14px 14px}
+.modal-foot .left{margin-right:auto}
+.empty{padding:38px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:26px;margin-bottom:8px}
+.toast{position:fixed;bottom:22px;right:22px;background:#0f2233;color:#fff;padding:12px 18px;border-radius:10px;
+  font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:80;max-width:380px}
+.toast.err{background:var(--danger)}
+.toast.ok{background:#166534}
+.loading{padding:40px;text-align:center;color:var(--muted)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:13px}
+.kv dt{color:var(--muted);font-size:12.5px}
+.kv dd{margin:0}
+.bar{height:7px;background:#eef2f7;border-radius:6px;overflow:hidden;min-width:80px}
+.bar span{display:block;height:100%;background:var(--primary)}
+.bar.ok span{background:var(--ok)}
+.bar.warn span{background:var(--warn)}
+.bar.danger span{background:var(--danger)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{background:none;border:none;border-bottom:2px solid transparent;padding:9px 12px;font:inherit;
+  font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button.active{color:var(--primary);border-bottom-color:var(--primary)}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.note{background:var(--info-soft);border:1px solid #cfe6f5;color:#0b4a6f;border-radius:8px;padding:10px 12px;font-size:12.5px}
+.note.warn{background:var(--warn-soft);border-color:#f5ddb5;color:#7c4106}
+.why-row{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin-bottom:8px}
+.why-num{width:26px;height:26px;border-radius:50%;background:var(--primary-soft);color:var(--primary);
+  display:grid;place-items:center;font-weight:700;font-size:12px}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;padding:12px}
+  .sidebar nav{flex-direction:row;flex-wrap:wrap}
+  .sidebar-foot{display:none}
+  .main{padding:18px}
+}
+@media print{
+  .sidebar,.page-head .actions,.tabs{display:none}
+  .main{padding:0;max-width:none}
+  .panel{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="login hidden">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-mark">LPQ</div>
+      <div>
+        <h1>LPQ Intelligence</h1>
+        <p>Sistema de Gestão da Qualidade</p>
+      </div>
+    </div>
+
+    <form id="login-form">
+      <label>E-mail
+        <input type="email" id="login-email" autocomplete="username" required placeholder="seu@email.com">
+      </label>
+      <label>Senha
+        <input type="password" id="login-pass" autocomplete="current-password" required placeholder="********">
+      </label>
+      <button class="btn primary block" type="submit" id="login-btn">Entrar</button>
+      <p class="err" id="login-err"></p>
+    </form>
+
+    <p class="login-links"><a href="#" id="link-forgot">Esqueci minha senha</a></p>
+
+    <div id="forgot-form" class="hidden" style="margin-top:12px">
+      <p class="hint" style="margin:0 0 8px">Informe o e-mail cadastrado. Você receberá um link para criar uma senha nova.</p>
+      <label>E-mail
+        <input type="email" id="forgot-email" placeholder="seu@email.com">
+      </label>
+      <button class="btn block" type="button" id="forgot-btn">Enviar link de recuperação</button>
+      <p class="msg" id="forgot-msg"></p>
+    </div>
+
+    <details class="login-config">
+      <summary>Conexão com o Supabase</summary>
+      <label>URL do projeto
+        <input type="text" id="cfg-url" placeholder="https://xxxx.supabase.co">
+      </label>
+      <label>Chave publicável (anon / publishable)
+        <input type="text" id="cfg-key" placeholder="sb_publishable_...">
+      </label>
+      <p class="hint">Já vem preenchido com o projeto LPQ Intelligence. Altere só se usar outro projeto.</p>
+    </details>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand small">
+      <div class="brand-mark">LPQ</div>
+      <div>
+        <strong>LPQ Intelligence</strong>
+        <span>Gestão da Qualidade</span>
+      </div>
+    </div>
+
+    <nav>
+      <a href="#/dashboard" data-nav="dashboard"><span class="ico">📊</span> Painel</a>
+      <a href="#/documents" data-nav="documents"><span class="ico">📄</span> Documentos</a>
+      <a href="#/processes" data-nav="processes"><span class="ico">🔄</span> Processos</a>
+      <a href="#/nc" data-nav="nc"><span class="ico">⚠️</span> Não conformidades</a>
+      <a href="#/audits" data-nav="audits"><span class="ico">✔️</span> Auditorias / ISO</a>
+      <a href="#/kpis" data-nav="kpis"><span class="ico">📈</span> Indicadores</a>
+      <a href="#/training" data-nav="training"><span class="ico">🎓</span> Treinamentos</a>
+      <a href="#/alerts" data-nav="alerts"><span class="ico">🔔</span> Pendências <em id="nav-alerts-badge" class="badge-count hidden"></em></a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="org-pick">
+        <label>Organização</label>
+        <select id="org-select"></select>
+      </div>
+      <div class="user-box">
+        <div id="user-name" class="user-name"></div>
+        <div id="user-role" class="user-role"></div>
+        <button class="btn ghost tiny" id="changepass-btn" title="Trocar minha senha">Senha</button>
+        <button class="btn ghost tiny" id="logout-btn">Sair</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main"><div id="view"></div></main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="modal-root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://mzqxxvttokekvgsjbror.supabase.co/storage/v1/object/public/lpq-app/app.js?v=3"></script>
+</body>
+</html>
